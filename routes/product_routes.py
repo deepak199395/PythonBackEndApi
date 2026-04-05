@@ -2,20 +2,37 @@ from fastapi import APIRouter
 from models import ProductModel
 from database import product_collection 
 from bson import ObjectId
+from datetime import datetime
 
 router = APIRouter()
 
 # ✅ CREATE PRODUCT
 @router.post("/pyFastApi/v1/product/create")
 def create_product(data: ProductModel):
+    
     if len(data.images) > 5:
         return {"error": "Max 5 images allowed"}
-    
-    result = product_collection.insert_one(data.dict())
+
+    # convert to dict
+    product_data = data.dict()
+
+    # ✅ add date & time
+    product_data["created_at"] = datetime.utcnow()
+
+    # insert into DB
+    result = product_collection.insert_one(product_data)
+
+    # get inserted product
+    created_product = product_collection.find_one({"_id": result.inserted_id})
+
+    # convert ObjectId to string
+    created_product["_id"] = str(created_product["_id"])
+
     return {
         "message": "Product created",
-        "id": str(result.inserted_id)
+        "product": created_product
     }
+
 
 # ✅ GET ALL PRODUCTS
 @router.get("/pyFastApi/v1/product/all")
