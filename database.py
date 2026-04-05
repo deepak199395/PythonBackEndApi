@@ -11,3 +11,4 @@ client = MongoClient(MONGO_URL, tlsCAFile=certifi.where())
 
 db = client["legallens_db"]
 pin_collection = db["pins"]
+product_collection = db["products"]
